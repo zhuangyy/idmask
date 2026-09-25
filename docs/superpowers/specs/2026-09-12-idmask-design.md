@@ -1,7 +1,7 @@
 # 证件水印（idmask）设计
 
 - 日期：2026-09-12
-- 状态：待评审
+- 状态：已实施（Android 与 iOS 功能均已完成，尚未上架）
 
 ## 1. 概述
 
@@ -189,8 +189,7 @@ idmask/
 ├── android/                      # flutter create 生成，改动见第 9 节
 ├── ios/                          # flutter create 生成，改动见第 9 节
 ├── lib/
-│   ├── main.dart                 # 入口，注册 Provider
-│   ├── app.dart                  # MaterialApp、主题、路由
+│   ├── main.dart                 # 入口，MaterialApp 与 Provider 注册
 │   ├── models/
 │   │   ├── watermark_style.dart  # 版式/位置/透明度/字号/颜色 + 序列化
 │   │   ├── watermark_item.dart   # 单条水印的绘制指令
@@ -198,6 +197,7 @@ idmask/
 │   ├── services/
 │   │   ├── watermark_layout.dart       # 文案+画布+位置 → List<WatermarkItem>（纯函数）
 │   │   ├── watermark_painter.dart      # 按 items 绘制到 Canvas（预览与输出共用）
+│   │   ├── text_painter_measurer.dart  # TextPainter 实现的文字测量（生产环境的 TextMeasurer）
 │   │   ├── photo_fingerprint.dart      # 文件内容指纹，用于去重（纯函数）
 │   │   ├── recent_photos_store.dart    # 照片副本 + 缩略图 + 元数据的增删查
 │   │   ├── thumbnail_generator.dart    # 用 dart:ui 把图缩到指定长边
@@ -211,6 +211,7 @@ idmask/
 │   ├── pages/
 │   │   └── edit_page.dart              # 主页面（唯一的页面）
 │   └── widgets/
+│       ├── section_card.dart           # 圆角卡片分组容器
 │       ├── photo_canvas.dart           # CustomPaint 实时预览
 │       ├── watermark_drag_layer.dart   # 单块水印的拖动手势与参考线
 │       ├── text_input_section.dart     # 自定义文案输入 + 插入今天日期
@@ -595,7 +596,7 @@ override func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicit
 |---|---|
 | `WatermarkLayout` 平铺 | 注入假测量器。断言：指令条数 > 0；所有指令 rotation 等于 −30°；字号等于短边 × 比例；超宽图与超窄图不产生空区间；空文案返回空列表；平铺偏移 (0, 0) 时结果与未偏移一致、非零偏移把整个网格平移且指令条数不变、偏移足够大时画布一侧露出完全没有水印的区域 |
 | `WatermarkLayout` 单块 | 位置 (0.5, 0.5) 时居中；位置 (0, 0) 与 (1, 1) 时文字仍完整落在画布内（即夹取生效）；文字宽高超过画布时该方向居中；同一归一化位置在两种画布尺寸下产生等比的结果 |
-| `WatermarkStyle` | JSON 往返序列化（含 `tileOffset`）；`singlePosition` 越界时被夹到 0–1；`tileOffset` 越界时被夹到 ±0.25；非法值（透明度越界、比例越界）被夹到合法区间 |
+| `WatermarkStyle` | JSON 往返序列化（含 `tileOffset`）；`singlePosition` 越界时被夹到 0–1；`tileOffset` 越界时被夹到 ±0.75；非法值（透明度越界、比例越界）被夹到合法区间 |
 | `RecentPhoto` | JSON 往返序列化，含 `fingerprint` |
 | `PhotoFingerprint` | 同样的字节得到同样的指纹；改动中间任意一段都会改变指纹；不同长度的文件指纹不同；空字节与超短文件不崩 |
 | `RecentPhotosStore` | **注入临时目录与假缩略图生成器**。复制后副本文件确实存在且字节与源文件一致；重复 add 同一内容只留一条；第 11 条加入时最旧的记录与**它的文件**都被删掉；`remove(id)` 同时删副本与缩略图；`clear()` 后目录里除空目录外无残留；`pruneOrphans()` 清掉元数据里没有的文件 |
@@ -615,6 +616,8 @@ override func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicit
 - 拖动透明度滑块后样式跟着变，且不低于下限
 - 点「最近照片」按钮（列表为空时）弹出空状态
 - 点「最近文案」按钮（列表为空时）弹出空状态
+- 在输入框里粘贴多行文本时，换行被折成空格
+- 标题栏显示 App 名与版本号
 
 ### 11.3 不做自动化、改为真机手测
 
