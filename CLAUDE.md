@@ -110,16 +110,19 @@ export HTTP_PROXY=socks5://127.0.0.1:7890
 
 **不要引入**：`image`（JPEG 编码已有平台通道）、`sqflite`（键值存储已够）、
 `permission_handler`（权限被拒时只提示，不做深链跳转）、`crypto`（去重指纹用自写的 FNV-1a）。
+dev 依赖里的 `integration_test` 是 Flutter SDK 自带的（`sdk: flutter`），不算第三方包。
 新增依赖前先问人。
 
 ## 测试
 
-`test/` 下按被测对象分文件。纯逻辑（布局、文案、指纹、存储）与主编辑页的 widget 测试都已覆盖，
-全量 82 条。
+`test/` 下按被测对象分文件，覆盖纯逻辑（布局、文案、指纹、存储）与主编辑页，`flutter test` 只跑这一层。
 
-`integration_test/platform_channels_test.dart` 覆盖只能在真机/模拟器上跑的三件事：
-JPEG 编码平台通道、渲染链（解码 → 绘制 → 编码 → 写临时文件）、iOS 的 iCloud 备份排除。
-它不在 `flutter test` 的默认范围内，要按上面的命令显式指定设备运行。
+`integration_test/` 是需要在设备上跑的端到端检查，不进 `flutter test` 的默认范围：
+
+- `platform_channels_test.dart` —— JPEG 编码平台通道、渲染链（解码 → 绘制 → 编码 → 写临时文件）、
+  iOS 的 iCloud 备份排除；iOS 侧这两条通道已在模拟器上实测通过。
+- `appstore_screenshots_test.dart` —— 生成 App Store 截图：用 provider 的公开接口把界面推到目标状态，
+  每个场景停留 6 秒，配合外部 `xcrun simctl io screenshot` 连拍取图。它不做断言，不是回归测试。
 
 真机相关的事靠手测：相册读写、平台通道编码、权限弹窗、大图内存表现、拖动手感、
 iCloud 备份排除是否生效。清单见设计文档第 12.2 节。
@@ -155,7 +158,20 @@ git commit -m "fix: keep the reference line centered on the watermark"
 git commit -m "feat: support dragging the tiled watermark offset" -m "Clamp the offset to 3/4 of the canvas."
 ```
 
-## 设计文档
+## 文档与材料
 
-`docs/superpowers/specs/2026-09-12-idmask-design.md` 是唯一事实来源，改动行为前先读它。
+**设计文档**：`docs/superpowers/specs/2026-09-12-idmask-design.md` 是唯一事实来源，改动行为前先读它；
 实施计划在 `docs/superpowers/plans/2026-09-12-idmask.md`。
+
+**哪些入库、哪些只留在本地**，这条边界别越：
+
+| 路径 | 状态 | 说明 |
+|---|---|---|
+| `docs/privacy-policy.html` | 入库 | 隐私政策，唯一经 GitHub Pages 发布的东西（<https://zhuangyy.github.io/idmask/privacy-policy.html>） |
+| `docs/screenshots/` | 入库 | 5 张界面截图，README 里展示 |
+| `docs/superpowers/` | 入库 | 设计文档与实施计划 |
+| `docs/huawei/` | 只在本地 | 华为应用市场上架材料（市场文案、上架操作手册） |
+| `docs/appstore/` | 只在本地 | App Store 上架材料（文案、截图） |
+
+上架材料含渠道细节与提交清单，`.gitignore` 已经拦住，不要用 `git add -f` 绕过。
+以后新增渠道就照 `docs/<渠道>/` 建目录，并把该目录写进 `.gitignore`。
