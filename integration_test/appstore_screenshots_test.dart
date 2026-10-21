@@ -10,6 +10,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:package_info_plus/package_info_plus.dart';
+
 import 'package:idmask/main.dart';
 import 'package:idmask/models/watermark_style.dart';
 import 'package:idmask/pages/edit_page.dart';
@@ -59,13 +61,22 @@ void main() {
     await provider.pickPhoto(diploma.path);
     await provider.pickPhoto(idCard.path);
 
-    provider.setText('仅供示例公司办理入职使用 2026-09-14');
+    // 用当天日期，避免截图里出现一个早已过去的「使用日期」。
+    final now = DateTime.now();
+    final today = '${now.year.toString().padLeft(4, '0')}-'
+        '${now.month.toString().padLeft(2, '0')}-'
+        '${now.day.toString().padLeft(2, '0')}';
+
+    provider.setText('仅供示例公司办理入职使用 $today');
     await provider.rememberText();
+
+    // 版本号从真实安装包读取，截图不会与 pubspec 脱节。
+    final version = (await PackageInfo.fromPlatform()).version;
 
     await tester.pumpWidget(
       ChangeNotifierProvider<WatermarkProvider>.value(
         value: provider,
-        child: const IdMaskApp(version: '1.1.1'),
+        child: IdMaskApp(version: version),
       ),
     );
     await tester.pumpAndSettle();
@@ -103,14 +114,14 @@ void main() {
   });
 }
 
-/// 把界面停在当前场景几秒，供外部 `xcrun simctl io screenshot` 抓取。
-/// iOS 上 takeScreenshot / flutter drive 都不稳，交给外部截图更可靠。
+/// 把界面停在当前场景几秒，供外部 `xcrun simctl io screenshot` / `adb screencap`
+/// 抓取。iOS 上 takeScreenshot / flutter drive 都不稳，交给外部截图更可靠。
 Future<void> _shot(
   IntegrationTestWidgetsFlutterBinding binding,
   String name,
 ) async {
   debugPrint('=== SHOT $name ===');
-  await Future<void>.delayed(const Duration(seconds: 6));
+  await Future<void>.delayed(const Duration(seconds: 8));
 }
 
 // ---------- 示例证件（脚本绘制） ----------

@@ -54,6 +54,8 @@ class IdMaskApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: '证件水印',
+      // 调试构建也不显示右上角的 DEBUG 角标：截图与演示会直接用它。
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorSchemeSeed: const Color(0xFF1E6FD9),
         useMaterial3: true,
