@@ -63,6 +63,7 @@ ALL_PROXY=socks5://127.0.0.1:7890 HTTPS_PROXY=socks5://127.0.0.1:7890 HTTP_PROXY
 | `provider` | 状态管理（`ChangeNotifier`） | 见第 2 节技术路线 |
 | `path` | 拼接文件路径 | |
 | `package_info_plus` | 读 App 版本号，显示在标题栏 | Flutter 官方插件 |
+| `material_ui` | Material 组件库（`MaterialApp`、`Scaffold`、`Slider` 等） | Flutter 官方包；3.50 起替代已弃用的 `flutter/material.dart` |
 | `cupertino_icons` | `flutter create` 自带，未实际使用 | |
 
 明确不引入：

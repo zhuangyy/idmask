@@ -83,7 +83,7 @@
 
 - Flutter 3.50.0（Dart 3.14.0），SDK 约束 `^3.13.2`；Android（`minSdk 24` / `targetSdk 36`）与 iOS
 - 运行时依赖只有这些：`image_picker`、`gal`、`shared_preferences`、`path_provider`、
-  `path`、`provider`、`package_info_plus`、`cupertino_icons`
+  `path`、`provider`、`package_info_plus`、`material_ui`、`cupertino_icons`
 
 ## 开发
 

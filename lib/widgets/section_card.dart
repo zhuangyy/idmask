@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 分组卡片：统一的圆角、背景色与极淡阴影。
 ///
