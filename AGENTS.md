@@ -96,7 +96,7 @@ export HTTP_PROXY=socks5://127.0.0.1:7890
 **iOS 集成方式**：插件走 Flutter 的 **Swift Package Manager**（生成物在 `ios/Flutter/ephemeral/Packages/`），
 `ios/` 下**没有也不需要 Podfile** —— 不要新建 Podfile，也不要执行 `pod install`。
 
-**iOS 侧注意**：本工程是 Flutter 3.47.2 的 **UIScene 架构**（存在 `ios/Runner/SceneDelegate.swift`，
+**iOS 侧注意**：本工程是 Flutter 3.50 的 **UIScene 架构**（存在 `ios/Runner/SceneDelegate.swift`，
 且 `Info.plist` 里有 `UIApplicationSceneManifest`）。`AppDelegate` 声明为
 `class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate`，通道在
 `didInitializeImplicitFlutterEngine` 里用 `engineBridge.applicationRegistrar.messenger()` 注册。

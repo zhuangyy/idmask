@@ -30,7 +30,7 @@
 
 | 项 | 选择 |
 |---|---|
-| 框架 | Flutter 3.47.2 stable |
+| 框架 | Flutter 3.50.0 stable |
 | 语言 | Dart |
 | 平台 | Android + iOS |
 | 包名 / Bundle ID | `com.xzgg.idmask` |
@@ -537,7 +537,7 @@ Android 侧用 `BitmapFactory.decodeByteArray` + `Bitmap.compress(JPEG, quality)
 
 **方法通道的注册方式（UIScene 架构）**
 
-本工程基于 Flutter 3.47.2，`ios/Runner/` 采用的是 **UIScene 架构**：目录下有 `SceneDelegate.swift`，`Info.plist` 里有 `UIApplicationSceneManifest`，`AppDelegate` 的声明是 `class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate`。
+本工程基于 Flutter 3.50，`ios/Runner/` 采用的是 **UIScene 架构**：目录下有 `SceneDelegate.swift`，`Info.plist` 里有 `UIApplicationSceneManifest`，`AppDelegate` 的声明是 `class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate`。
 
 在这种架构下，`window?.rootViewController` **拿不到** `FlutterViewController` —— 用这种老写法注册方法通道会**静默失效**（通道建不起来，调用既不返回结果也不报错）。
 
